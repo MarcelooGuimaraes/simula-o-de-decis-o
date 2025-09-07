@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulação de Decisão – Renova DF</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --brand-blue:#0b5394; --brand-green:#22b14c;
+  --bg-light:#f0f4f8; --bg-dark:#111827;
+  --card-light:#fff; --card-dark:#1f2937;
+  --ink-light:#111827; --ink-dark:#f9fafb;
+  --shadow:0 8px 24px rgba(0,0,0,.15);
+  --radius:16px; --transition:.3s ease;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:Inter,sans-serif;background:var(--bg-light);color:var(--ink-light);transition:background var(--transition),color var(--transition);}
+body.dark{background:var(--bg-dark);color:var(--ink-dark);}
+header{position:sticky;top:0;background:linear-gradient(135deg,var(--brand-blue),var(--brand-green));color:white;display:flex;justify-content:space-between;align-items:center;padding:12px 24px;border-bottom:3px solid var(--brand-green);flex-wrap:wrap;z-index:100;}
+header h1{margin:0;font-size:clamp(18px,4vw,26px);display:flex;align-items:center;gap:10px;}
+header img{height:36px;}
+.controls{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px;}
+.btn{border:none;padding:12px 18px;border-radius:12px;cursor:pointer;background:#f9fafb;color:#111;font-weight:600;transition:transform var(--transition),background var(--transition),box-shadow var(--transition);font-size:1rem;}
+body.dark .btn{background:#374151;color:white;}
+.btn:hover{transform:translateY(-2px) scale(1.05);box-shadow:0 6px 18px rgba(0,0,0,.3);background:#e0f2fe;}
+body.dark .btn:hover{background:#4b5563;}
+.btn.primary{background:linear-gradient(135deg,var(--brand-blue),var(--brand-green));color:white;}
+main.wrap{max-width:900px;margin:20px auto 40px;padding:20px;text-align:center;position:relative;}
+.card{background:var(--card-light);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px;margin:12px auto;cursor:pointer;transition:transform .5s,box-shadow .3s,background .3s; text-align:left; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap;}
+body.dark .card{background:var(--card-dark);color:white;}
+.card.correct{border:3px solid #16a34a;animation:correctAnim .6s forwards;}
+.card.wrong{border:3px solid #dc2626;animation:wrongAnim .6s forwards;}
+@keyframes correctAnim{0%{transform:scale(1);}50%{transform:scale(1.07);}100%{transform:scale(1);}}
+@keyframes wrongAnim{0%{transform:scale(1);}50%{transform:scale(0.95) rotate(-2deg);}100%{transform:scale(1);}}
+.audio-btn{margin-left:10px;background:rgba(255,255,255,0.8);border:none;border-radius:50%;width:36px;height:36px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.3);font-size:1.2rem;transition:transform .3s;}
+.audio-btn:hover{background:white;transform:scale(1.1);}
+#message{font-weight:700;font-size:1.2rem;margin:20px 0;transition:all .3s;}
+#menu{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:40px;text-align:center;}
+#explanationBox{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:var(--card-light);color:var(--ink-light);padding:20px;border-radius:16px;box-shadow:var(--shadow);max-width:90%;display:none;z-index:200;}
+#explanationBox p{margin-bottom:16px;}
+#overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.4);display:none;z-index:100;}
+footer{text-align:center;padding:16px 0;color:#555;font-size:0.9rem;border-top:1px solid #ccc;display:flex;flex-direction:column;align-items:center;gap:8px;}
+footer img{height:40px;}
+body.dark footer{color:#aaa;border-color:#444;}
+#progressBarContainer{width:90%;background:#ddd;border-radius:10px;overflow:hidden;margin:20px auto;height:20px;}
+#progressBar{height:100%;background:linear-gradient(90deg,var(--brand-blue),var(--brand-green));width:0%;transition:width .5s ease, box-shadow .3s;}
+.confetti{position:fixed;width:8px;height:8px;border-radius:50%;z-index:500;animation:fall 2s linear forwards;pointer-events:none;}
+@keyframes fall{0%{transform:translateY(0) rotate(0deg);}100%{transform:translateY(600px) rotate(360deg);}}
+@media(max-width:600px){
+  .card{flex-direction:column;justify-content:center;font-size:0.9rem;padding:12px;}
+  .btn{width:90%; font-size:1rem;}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1><img src="https://opiniaobrasilia.com.br/wp-content/uploads/2020/12/RenovaDF.jpeg" alt="Logo Renova DF"> Simulação de Decisão</h1>
+  <div class="controls">
+    <button class="btn" id="toggleDark">🌙</button>
+    <button class="btn" onclick="backToMenu()">🏠 Início</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <div id="menu">
+    <h2>🧠 Bem-vindo à Simulação de Decisão – Renova DF</h2>
+    <p>Escolha a ação correta para cada situação. Cada fase possui 10 situações com 4 opções.</p>
+    <button class="btn primary" onclick="startPhase(1)">▶️ Começar Fase 1</button>
+    <button class="btn primary" onclick="startPhase(2)">▶️ Começar Fase 2</button>
+  </div>
+
+  <div id="phaseInfo" style="display:none;font-weight:700;margin:16px 0;"></div>
+  <div id="progressBarContainer" style="display:none;"><div id="progressBar"></div></div>
+  <div id="game" style="display:none;"></div>
+  <div id="message"></div>
+</main>
+
+<div id="overlay"></div>
+<div id="explanationBox">
+  <p id="explanationText"></p>
+  <button class="btn primary" onclick="closeExplanation()">Fechar</button>
+</div>
+
+<footer>
+  <img src="https://opiniaobrasilia.com.br/wp-content/uploads/2020/12/RenovaDF.jpeg" alt="Logo Renova DF">
+  <span>Criado por Marcelo Emanoel</span>
+</footer>
+
+<script>
+// Sons
+const soundCorrect = new Audio("https://actions.google.com/sounds/v1/cartoon/wood_plank_flicks.ogg");
+const soundWrong = new Audio("https://actions.google.com/sounds/v1/cartoon/clang_and_wobble.ogg");
+const soundWin = new Audio("https://actions.google.com/sounds/v1/ambiences/wind_chime.ogg");
+const motivationalVoices = ["Boa! Continue assim!","Você está arrasando!","Ótima escolha! Vamos em frente!","Muito bem! Próxima situação!","Continue com foco!"];
+
+// 2 fases x 10 perguntas x 4 opções
+const PHASES = {
+1:[
+{scenario:"Você encontra um aviso de risco e não entende.",choices:["Ignorar","Perguntar ao responsável","Retirar o aviso","Esperar outro colega"],correct:1,explanation:"Ignorar avisos pode causar acidentes."},
+{scenario:"Um colega está sem capacete.",choices:["Avisar","Ignorar","Pedir para ele continuar","Sair da área"],correct:0,explanation:"Não usar capacete aumenta risco de ferimentos."},
+{scenario:"Material mal armazenado.",choices:["Arrumar e sinalizar","Ignorar","Deixar para depois","Mover para outro local sozinho"],correct:0,explanation:"Materiais mal armazenados podem causar acidentes."},
+{scenario:"Placa indica EPI obrigatório.",choices:["Usar","Ignorar","Perguntar se pode não usar","Continuar a tarefa"],correct:0,explanation:"Não usar EPI viola normas."},
+{scenario:"Colega confuso sobre tarefa.",choices:["Ajudar","Ignorar","Fazer sozinho","Reclamar"],correct:0,explanation:"Auxiliar colegas evita erros e acidentes."},
+{scenario:"Máquina com defeito.",choices:["Avisar","Ignorar","Usar com cuidado","Testar sozinho"],correct:0,explanation:"Usar máquinas sem preparo é perigoso."},
+{scenario:"Ferramenta perigosa.",choices:["Avisar supervisor","Usar com cuidado","Emprestar a outro","Ignorar"],correct:0,explanation:"Ferramentas perigosas sem supervisão causam acidentes."},
+{scenario:"Trabalhador carregando peso excessivo.",choices:["Ajudar","Ignorar","Reclamar","Observar"],correct:0,explanation:"Ajudar evita lesões e acidentes."},
+{scenario:"Aviso de incêndio acionado.",choices:["Evacuar","Ignorar","Chamar colega","Continuar trabalho"],correct:0,explanation:"Evacuar corretamente salva vidas."},
+{scenario:"Colega sem EPI correto.",choices:["Avisar","Ignorar","Fazer tarefas sozinho","Sair da obra"],correct:0,explanation:"Avisar garante segurança de todos."}
+],
+2:[
+{scenario:"Risco de queda de materiais.",choices:["Sinalizar","Ignorar","Continuar trabalhando","Mover sozinho"],correct:0,explanation:"Sinalizar evita acidentes graves."},
+{scenario:"Colega sem treinamento em máquina.",choices:["Orientar","Ignorar","Deixar operar","Sair da área"],correct:0,explanation:"Orientar previne acidentes."},
+{scenario:"Trabalhador fatigado.",choices:["Avisar descanso","Ignorar","Exigir trabalho","Ajudar a trabalhar"],correct:0,explanation:"Descanso previne acidentes."},
+{scenario:"Extintor defeituoso.",choices:["Avisar","Ignorar","Usar assim mesmo","Chamar colega"],correct:0,explanation:"Informar defeitos previne riscos maiores."},
+{scenario:"Escada instável.",choices:["Não usar e avisar","Subir","Segurar sozinho","Deixar passar"],correct:0,explanation:"Escadas instáveis podem causar quedas."},
+{scenario:"Poça de água perto de eletricidade.",choices:["Isolar e avisar","Ignorar","Tentar secar sozinho","Mover equipamentos"],correct:0,explanation:"Água com eletricidade é extremamente perigosa."},
+{scenario:"Colega ignora segurança.",choices:["Explicar importância","Ignorar","Falar com outro","Reclamar"],correct:0,explanation:"Explicar evita acidentes."},
+{scenario:"Transportar carga sozinho.",choices:["Pedir ajuda","Continuar sozinho","Ignorar","Deixar cair"],correct:0,explanation:"Transportar sozinho aumenta risco de lesão."},
+{scenario:"Risco de incêndio detectado.",choices:["Acionar plano","Ignorar","Continuar trabalho","Esperar"],correct:0,explanation:"Seguir plano evita ferimentos."},
+{scenario:"Colegas usam EPIs incorretamente.",choices:["Ajudar a ajustar","Ignorar","Reclamar","Sair da área"],correct:0,explanation:"Ajudar garante segurança coletiva."}
+]
+};
+
+// Variáveis globais
+let currentPhase=0, score=0, currentQuestionIdx=0;
+
+function startPhase(n){
+  currentPhase=n;
+  score=0;
+  currentQuestionIdx=0;
+  document.getElementById("menu").style.display="none";
+  document.getElementById("game").style.display="block";
+  document.getElementById("message").textContent="";
+  document.getElementById("phaseInfo").style.display="block";
+  document.getElementById("phaseInfo").textContent=`📍 Fase ${n}`;
+  document.getElementById("progressBarContainer").style.display="block";
+  updateProgressBar();
+  renderScenario(currentQuestionIdx);
+}
+
+function renderScenario(idx){
+  const game=document.getElementById("game");
+  const phase = PHASES[currentPhase];
+  if(idx>=phase.length){
+    const nota = Math.round((score/phase.length)*100);
+    game.innerHTML="";
+    showConfetti();
+    const finalMessage = currentPhase===2?`🎉 Parabéns! Você concluiu todas as fases! Seu futuro será brilhante! 🌟`:`🎉 Fim da Fase ${currentPhase}!`;
+    document.getElementById("message").innerHTML=`${finalMessage}<br>Você acertou ${score} de ${phase.length} questões.<br>Nota: ${nota}/100<br>
+    <button class="btn primary" onclick="startPhase(${currentPhase})">🔄 Tentar Novamente</button>
+    ${currentPhase<2?`<button class="btn primary" onclick="startPhase(${currentPhase+1})">➡️ Próxima Fase</button>`:""}<button class="btn" onclick="backToMenu()">🏠 Menu</button>`;
+    soundWin.play();
+    return;
+  }
+
+  const scen = phase[idx];
+  game.innerHTML = `<div class="card"><strong>${scen.scenario}</strong> <button class="audio-btn" onclick="speakText('${scen.scenario.replace(/'/g,"&#39;")}')">🔊</button></div>`;
+  scen.choices.forEach((choice,i)=>{
+    const btn = document.createElement("div");
+    btn.className="card";
+    btn.innerHTML = `${i+1}. ${choice} <button class="audio-btn" onclick="speakText('${choice.replace(/'/g,"&#39;")}')">🔊</button>`;
+    btn.addEventListener("click", ()=>{
+      if(i===scen.correct){
+        btn.classList.add("correct");
+        score++;
+        updateProgressBar();
+        motivationalVoice();
+        setTimeout(()=>{currentQuestionIdx++; renderScenario(currentQuestionIdx);},700);
+        soundCorrect.play();
+      } else {
+        btn.classList.add("wrong");
+        soundWrong.play();
+        showExplanation(scen.explanation, ()=>{currentQuestionIdx++; renderScenario(currentQuestionIdx);});
+      }
+    });
+    game.appendChild(btn);
+  });
+}
+
+function updateProgressBar(){
+  const phaseLength = PHASES[currentPhase].length;
+  const percent = (currentQuestionIdx/phaseLength)*100;
+  const bar = document.getElementById("progressBar");
+  bar.style.width = percent+"%";
+  bar.style.boxShadow = `0 0 10px rgba(0,0,0,${percent/50})`;
+}
+
+function motivationalVoice(){
+  const utter = new SpeechSynthesisUtterance(motivationalVoices[Math.floor(Math.random()*motivationalVoices.length)]);
+  utter.lang = "pt-BR";
+  window.speechSynthesis.speak(utter);
+}
+
+function showExplanation(text,callback){
+  document.getElementById("explanationText").textContent = text;
+  document.getElementById("overlay").style.display = "block";
+  document.getElementById("explanationBox").style.display = "block";
+  window.closeExplanationCallback = callback;
+}
+
+function closeExplanation(){
+  document.getElementById("overlay").style.display = "none";
+  document.getElementById("explanationBox").style.display = "none";
+  if(window.closeExplanationCallback) window.closeExplanationCallback();
+}
+
+function speakText(text){
+  const utter = new SpeechSynthesisUtterance(text);
+  utter.lang = "pt-BR";
+  window.speechSynthesis.speak(utter);
+}
+
+function backToMenu(){
+  document.getElementById("game").style.display="none";
+  document.getElementById("menu").style.display="flex";
+  document.getElementById("phaseInfo").style.display="none";
+  document.getElementById("progressBarContainer").style.display="none";
+  document.getElementById("message").textContent="";
+}
+
+document.getElementById("toggleDark").onclick = ()=>document.body.classList.toggle("dark");
+
+function showConfetti(){
+  for(let i=0;i<80;i++){
+    const conf = document.createElement("div");
+    conf.className="confetti";
+    conf.style.backgroundColor = `hsl(${Math.random()*360},70%,50%)`;
+    conf.style.left = Math.random()*100+"%";
+    conf.style.animationDuration = (Math.random()*2+1)+"s";
+    document.body.appendChild(conf);
+    setTimeout(()=>conf.remove(),2500);
+  }
+}
+</script>
+</body>
+</html>
