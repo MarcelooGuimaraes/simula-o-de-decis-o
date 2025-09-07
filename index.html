@@ -155,13 +155,21 @@ function renderScenario(idx){
   }
 
   const scen = phase[idx];
-  game.innerHTML = `<div class="card"><strong>${scen.scenario}</strong> <button class="audio-btn" onclick="speakText('${scen.scenario.replace(/'/g,"&#39;")}')">🔊</button></div>`;
-  scen.choices.forEach((choice,i)=>{
+
+  // 🔀 Embaralhar opções mantendo referência da correta
+  let options = scen.choices.map((c,i)=>({text:c,isCorrect:(i===scen.correct)}));
+  options = options.sort(()=>Math.random()-0.5);
+
+  game.innerHTML = `<div class="card"><strong>${scen.scenario}</strong> 
+    <button class="audio-btn" onclick="speakText('${scen.scenario.replace(/'/g,"&#39;")}')">🔊</button>
+  </div>`;
+
+  options.forEach((opt,i)=>{
     const btn = document.createElement("div");
     btn.className="card";
-    btn.innerHTML = `${i+1}. ${choice} <button class="audio-btn" onclick="speakText('${choice.replace(/'/g,"&#39;")}')">🔊</button>`;
+    btn.innerHTML = `${i+1}. ${opt.text} <button class="audio-btn" onclick="speakText('${opt.text.replace(/'/g,"&#39;")}')">🔊</button>`;
     btn.addEventListener("click", ()=>{
-      if(i===scen.correct){
+      if(opt.isCorrect){
         btn.classList.add("correct");
         score++;
         updateProgressBar();
